@@ -125,6 +125,94 @@
       </div>
     </transition>
   </div>
+
+   <footer class="footer">
+    <div class="footer-top">
+      <p>For better experience, download the Swiggy app now</p>
+      <div class="app-links">
+        <img src="../img/play_storee.png" alt="Google Play" />
+        <img src="../img/app_store.avif" alt="App Store" />
+      </div>
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-section logo">
+        <img src="../img/swiggy-logo-app-icon.webp" alt="Swiggy Logo" />
+        <p>© 2025 Swiggy Limited</p>
+      </div>
+
+      <div class="footer-section">
+        <h3>Company</h3>
+        <ul>
+          <li>About Us</li>
+          <li>Swiggy Corporate</li>
+          <li>Careers</li>
+          <li>Team</li>
+          <li>Swiggy One</li>
+          <li>Swiggy Instamart</li>
+          <li>Swiggy Dineout</li>
+          <li>Swiggy Genie</li>
+          <li>Minis</li>
+          <li>Pyng</li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Contact us</h3>
+        <ul>
+          <li>Help & Support</li>
+          <li>Partner with us</li>
+          <li>Ride with us</li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Available in:</h3>
+        <ul>
+          <li>Bangalore</li>
+          <li>Gurgaon</li>
+          <li>Hyderabad</li>
+          <li>Delhi</li>
+          <li>Mumbai</li>
+          <li>Pune</li>
+        </ul>
+        <select>
+          <option>679 cities</option>
+        </select>
+      </div>
+
+      <div class="footer-section">
+        <h3>Life at Swiggy</h3>
+        <ul>
+          <li>Explore with Swiggy</li>
+          <li>Swiggy News</li>
+          <li>Snackables</li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Legal</h3>
+        <ul>
+          <li>Terms & Conditions</li>
+          <li>Cookie Policy</li>
+          <li>Privacy Policy</li>
+          <li>Investor Relations</li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h3>Social Links</h3>
+        <div class="social-icons">
+          <i class="bi bi-linkedin"></i>
+          <i class="bi bi-instagram"></i>
+          <i class="bi bi-facebook"></i>
+          <i class="bi bi-pinterest"></i>
+          <i class="bi bi-twitter"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
 </template>
 
 <script setup>
@@ -175,9 +263,7 @@ const fetchRestaurants = async () => {
     );
     const res = await req.json();
 
-    // The first section (Top Restaurant Chains)
-    const restaurantChains =
-      res?.data?.cards?.[1]?.card?.card?.gridElements?.infoWithStyle?.restaurants || [];
+    const restaurantChains =  res?.data?.cards?.[1]?.card?.card?.gridElements?.infoWithStyle?.restaurants || [];
 
     cards.value = restaurantChains.map((r) => ({
       name: r.info.name,
@@ -189,9 +275,7 @@ const fetchRestaurants = async () => {
       link: `/restaurant/${r.info.id}`,
     }));
 
-    // The second section (Online Delivery Restaurants)
-    const onlineDelivery =
-      res?.data?.cards?.[4]?.card?.card?.gridElements?.infoWithStyle?.restaurants || [];
+    const onlineDelivery = res?.data?.cards?.[4]?.card?.card?.gridElements?.infoWithStyle?.restaurants || [];
 
     cards2.value = onlineDelivery.map((r) => ({
       name: r.info.name,
@@ -445,7 +529,98 @@ onMounted(() => {
   margin-top: 10px;
 }
 
+.footer {
+  background-color: #f6f8f9;
+  color: #2d2d2d;
+  padding: 40px 80px;
+  font-family: "Poppins", sans-serif;
+}
 
+.footer-top {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.footer-top p {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.app-links img {
+  height: 50px;
+  margin: 0 10px;
+  cursor: pointer;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 30px;
+  align-items: flex-start;
+  border-top: 1px solid #ddd;
+  padding-top: 30px;
+}
+
+.footer-section h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.footer-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-section ul li {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #555;
+  cursor: pointer;
+}
+
+.footer-section ul li:hover {
+  color: #fc8019;
+}
+
+.logo img {
+  width: 120px;
+  margin-bottom: 10px;
+}
+
+.logo p {
+  font-size: 14px;
+  color: #666;
+}
+
+select {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.footer-links {
+  width: 200px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-left: 990px;
+}
+
+.social-icons {
+  display: flex;
+  gap: 10px;
+  font-size: 18px;
+  color: #555;
+}
+
+.social-icons i:hover {
+  color: #fc8019;
+  cursor: pointer;
+}
 @media (max-width: 1400px) {
   .cont {
     margin-left: 80px;
