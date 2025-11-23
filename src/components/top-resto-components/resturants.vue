@@ -32,7 +32,8 @@
 
         <div class="mb-3" style="font-size: 14px;">
             <span class="mx-2">•</span>
-            <i class="bi bi-clock"></i> <b>25–30 mins</b>
+            <i class="bi bi-clock"></i> <b id="delivery-time">...</b>
+
         </div>
         </div>
     </div>
@@ -51,7 +52,7 @@
                 <img class="deal-of-day" src="../../../img/deal-of-day.avif" alt="">
                 </div>
                 <div>
-                <b>Items At ₹99</b><br />
+                <b class="itemsAt">Items At ₹99</b><br />
                 <small class="text-muted">ON SELECT ITEMS |</small>
                 </div>
             </div>
@@ -59,7 +60,7 @@
             <div class="deal-card">
                 <img class="deal-of-day" src="../../../img/generic.avif" alt="">
                 <div>
-                <b>60% Off Upto ₹110</b><br />
+                <b class="itemsAt">60% Off Upto ₹110</b><br />
                 <small class="text-muted">USE FIRSTMEAL</small>
                 </div>
             </div>
@@ -67,7 +68,7 @@
             <div class="deal-card">
                 <img class="deal-of-day" src="../../../img/flat.avif" alt="">
                 <div>
-                <b>Flat ₹100 Off</b><br />
+                <b class="itemsAt">Flat ₹100 Off</b><br />
                 <small class="text-muted">USE PIZZALOVE</small>
                 </div>
             </div>
@@ -75,7 +76,7 @@
             <div class="deal-card">
                 <img class="deal-of-day" src="../../../img/flat.avif" alt="">
                 <div>
-                <b>Free Garlic Bread</b><br />
+                <b class="itemsAt">Free Garlic Bread</b><br />
                 <small class="text-muted">ON ORDERS ABOVE ₹499</small>
                 </div>
             </div>
@@ -109,44 +110,50 @@
         <h5>Top Picks</h5>
         </div>
         <div class="card-carousel" id="carousel">
-        <div class="card" >
-            <img src="../../../img/dealoftheday/chicken-tikka-pizza.avif" alt="" style="width: 100%; height: 100%" />
+        <div class="card top-pick-card">
+          <img src="../../../img/dealoftheday/chicken-tikka-pizza.avif" alt="" />
         </div>
-        <div class="card" >
-            <img src="../../../img/dealoftheday/tandoori-pizza.avif" alt="" style="width: 100%; height: 100%" />
+
+        <div class="card top-pick-card">
+          <img src="../../../img/dealoftheday/tandoori-pizza.avif" alt="" />
         </div>
-        <div class="card" >
-            <img src="../../../img/dealoftheday/triple-chicken.avif" alt="" style="width: 100%; height: 100%" />
+
+        <div class="card top-pick-card">
+          <img src="../../../img/dealoftheday/triple-chicken.avif" alt="" />
         </div>
-        </div>
+      </div>
+
     </div>
 
-        <!-- Recommended items -->
-    <div v-for="n in 7" :key="n" class="container menu-item d-flex justify-content-between align-items-start py-3 border-top flex-wrap">
-        <div class="item-info pr-3">
-            <div class="veg-icon mb-1"></div>
+    <div class="font-weight-bold">main course</div>
+    
+    <div v-for="(n, i) in 7"  :key="i" class="container menu-item d-flex justify-content-between align-items-start py-3 border-top flex-wrap"
+>
+    <div class="item-info pr-3">
+        <div class="veg-icon mb-1"></div>
 
-            <div class="font-weight-bold">Veggie Feast</div>
-            <div class="text-success font-weight-bold">
-            ₹259 <small class="text-muted">60% OFF USE FIRSTMEAL</small>
-            </div>
+        <div :id="'dish-name-' + i" class="font-weight-bold">Veggie Feast</div>
 
-            <div class="text-success mb-1">
+        <div class="text-success font-weight-bold">
+            ₹259 <small :id="'dish-offer-' + i" class="text-muted">60% OFF USE FIRSTMEAL</small>
+        </div>
+
+        <div :id="'dish-rating-' + i" class="text-success mb-1">
             <i class="bi bi-star-fill"></i> 4.3 <small class="text-muted">(26)</small>
-            </div>
-
-            <div class="text-muted small">
-            Serves 1 | Herbed onion and green capsicum, juicy sweet corn & mozzarella cheese with flavourful pan sauce
-            (PAN Per/Med–269 Kcal/100g | TnC-2...) <a href="#" class="text-dark font-weight-bold">more</a>
-            </div>
         </div>
 
-        <div class="text-center mt-3 mt-md-0">
-                <img src="../../../img/pizza-hut.avif" alt="Veggie Feast" class="food-img mb-1" />
-                <button class="btn btn-sm btn-light border font-weight-bold text-success w-100">ADD</button>
-                <div class="text-muted small">Customisable</div>
+        <div :id="'dish-desc-' + i" class="text-muted small">
+            Description here...
         </div>
     </div>
+
+    <div class="text-center mt-3 mt-md-0">
+        <img :id="'dish-img-' + i" src="../../../img/pizza-hut.avif" class="food-img mb-1" />
+        <button class="btn btn-sm btn-light border font-weight-bold text-success w-100">ADD</button>
+        <div class="text-muted small">Customisable</div>
+    </div>
+  </div>
+
 
         <!-- Footer -->
     <div class="container mt-5 footer-div">
@@ -174,34 +181,91 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
+
+const route = useRoute();
+const restaurant = ref(null);
+const isLoading = ref(true);
+const error = ref(null);
 
 onMounted(async () => {
   try {
-    const req = await fetch(
-      "https://www.swiggy.com/dapi/restaurants/list/v5?lat=10.51600&lng=76.21570&is-seo-homepage-enabled=true&page_type=DESKTOP_WEB_LISTING"
-    );
+    const restaurantId = route.params.id || route.query.id;
+    if (!restaurantId) throw new Error("No restaurant ID found in the URL");
+
+    const req = await fetch(`https://www.swiggy.com/mapi/menu/pl?page-type=REGULAR_MENU&complete-menu=true&lat=10.51600&lng=76.21570&restaurantId=${restaurantId}`);
     const res = await req.json();
 
-    const info = res.data.cards[1].card.card.gridElements.infoWithStyle.restaurants[0].info;
+   
+    const offers = res?.data?.cards?.[3]?.card?.card?.gridElements?.infoWithStyle?.offers || [];
+
+    const dealCards = document.querySelectorAll(".deal-card");
+
+    dealCards.forEach((card, index) => {
+      const offer = offers[index];
+      if (!offer) return; 
+
+      const titleEl = card.querySelector(".itemsAt");
+
+      const descEl = card.querySelector("small");
+
+      if (titleEl) {
+        titleEl.textContent = offer.info.header || "";
+      }
+
+      if (descEl) {
+        descEl.textContent = offer.info.description || offer.info.couponCode || "";
+      }
+    });
+
+
+    const topPicks = res?.data?.cards?.find((c) => c?.groupedCard)?.groupedCard?.cardGroupMap?.REGULAR?.cards?.find((c) => c?.card?.card?.carousel)?.card?.card?.carousel || [];
+
+    console.log("Top Picks:", topPicks);
+
+    const pickCards = document.querySelectorAll(".top-pick-card");
+
+    topPicks.forEach((item, i) => {
+      if (pickCards[i]) {
+        pickCards[i].querySelector("img").src =`https://media-assets.swiggy.com/swiggy/image/upload/${item.creativeId}`;
+      }
+    });
+
+
+    
+
+    const info = res?.data?.cards?.find((c) => c?.card?.card?.info)?.card?.card?.info || null;
 
     document.getElementById("restaurant-name").innerHTML = `<b>${info.name}</b>`;
     document.getElementById("breadcrumb-current").textContent = info.name;
-    document.getElementById("rating").innerHTML = `<b>${info.avgRating} (${info.totalRatingsString})</b>`;
+    document.getElementById("rating").innerHTML = `<b>${info.avgRating || "–"} (${info.totalRatingsString || "No ratings"})</b>`;
     document.getElementById("cost").innerHTML = `<b>${info.costForTwoMessage || "₹350 for two"}</b>`;
     document.getElementById("outlet").textContent = info.locality || info.areaName || "Unknown Area";
-
-    const cuisine = info.cuisines && info.cuisines.length > 0 ? info.cuisines[0] : "Cuisine";
-    document.getElementById("cuisine-link").textContent = cuisine;
-
+    document.getElementById("cuisine-link").textContent = info.cuisines?.[0] || "Cuisine";
     document.getElementById("footer-name").textContent = info.name || "Unknown Restaurant";
     document.getElementById("footer-outlet").textContent = `(Outlet: ${info.locality || info.areaName || "Unknown"})`;
     document.getElementById("footer-address").textContent = info.areaName || info.locality || "Address not available";
+
+    const dish = res?.data?.cards?.find((c) => c.groupedCard)?.groupedCard?.cardGroupMap?.REGULAR?.cards?.[1]?.card?.card?.categories?.[0] ?.itemCards?.[0]?.card?.info;
+
+    if (dish) {
+      document.querySelector(".dish-name").textContent = dish.name || "Unnamed Dish";
+      document.querySelector(".dish-rating").innerHTML = `<i class="bi bi-star-fill"></i> ${dish.ratings?.aggregatedRating?.rating || "–"} <small class="text-muted">(${dish.ratings?.aggregatedRating?.ratingCountV2 || "No reviews"})</small>`;
+      document.querySelector(".dish-discription").textContent = dish.description || "No description available.";
+      document.querySelector(".dish-offer").textContent = dish.offerTags?.[0]?.title || dish.itemAttribute?.vegClassifier || "";
+    } else {
+      console.warn("No dish found in response");
+    }
+
+  } catch (err) {
+    console.error(err);
+    error.value = err.message;
+  } finally {
+    isLoading.value = false;
   }
-   catch (error) {
-    console.error("Error fetching restaurant info:", error);
-   }
 });
+
 </script>
 
 <style scoped>
@@ -389,6 +453,18 @@ a {
   overflow: hidden;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
+.top-pick-card {
+  width: 280px;       
+  height: 280px;      
+}
+
+.top-pick-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+  border-radius: 10px;
+}
+
 .menu-item {
   font-family: "Poppins", sans-serif;
   display: flex;

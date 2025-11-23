@@ -3,19 +3,17 @@
   <!-- whats on your mind template-->
   <div class="cont my-4">
     <div class="food-scroll-wrapper">
-      <!-- FIXED TITLE -->
+
       <h6 class="scroll-title">What’s on your mind</h6>
 
-      <!-- FIXED SCROLL BUTTONS -->
       <div class="scroll-buttons">
         <i class="bi bi-arrow-left-circle" @click="scrollLeft"></i>
         <i class="bi bi-arrow-right-circle" @click="scrollRight"></i>
       </div>
 
-      <!-- SCROLLABLE CONTENT -->
       <div class="food-container" ref="foodDiv">
         <div class="food-space" v-for="(item, index) in foodImages" :key="index">
-          <!-- ✅ Clickable router link -->
+
           <router-link :to="item.link" class="food-link">
             <img class="img" :src="item.src" :alt="item.name" />
             <p class="food-name">{{ item.name }}</p>
@@ -27,17 +25,11 @@
 
   <hr class="container" style="height: 1px; background-color: ghostwhite;">
 
-  <!-- top resturants in trissur template-->
+ <!-- top resturants in trissur template-->
   <div class="cont my-4">
     <div class="food-scroll-wrapper">
-      <!-- Section Heading -->
       <div class="pizza-scroll-title">Top restaurant chains in Thrissur</div>
-     <!-- <div class="pizza-scroll-buttons">
-        <i class="bi bi-arrow-left-circle" @click="scrollLeft2"></i>
-        <i class="bi bi-arrow-right-circle" @click="scrollRight2"></i>
-      </div>  -->
 
-      <!-- Scrollable Card Container -->
       <div class="scroll-container" ref="cardScroll">
         <div v-for="(card, index) in cards" :key="index" class="card-item">
           <router-link :to="card.link" class="card-link">
@@ -58,18 +50,17 @@
       </div>
     </div>
 
+
     <hr style="height: 1px; background-color: ghostwhite" />
+
   </div>
 
-  <!-- resturants with home delivery template (GRID VERSION) -->
+  <!-- resturants with home delivery -->
   <div class="cont my-4">
     <div class="delivery-resto-wrapper">
-      <!-- Heading -->
-      <div class="div-title">
-        Restaurants with online food delivery in Thrissur
-      </div>
 
-      <!-- ✅ GRID layout restored -->
+      <div class="div-title">Restaurants with online food delivery in Thrissur</div>
+
       <div class="restorant-grid">
         <div v-for="(card, index) in cards2" :key="index" class="grid-card-item">
           <router-link :to="card.link" class="card-link">
@@ -87,23 +78,80 @@
             </div>
           </router-link>
         </div>
+
       </div>
     </div>
+  </div>
+
+  <div v-if="showLogin" id="login-overlay">
+    <div class="login-box">
+      <i class="bi bi-x-lg close-icon" @click="closeLogin"></i>
+      <h3>Login</h3>
+      <span>or <a href="#" class="a-tag">create an account</a></span>
+      <p>___</p>
+      <input type="number" placeholder="enter your number" class="input-box" />
+      <div class="mt-4">
+        <button class="btn-lg btn text-center login-button">Login</button>
+      </div>
+      <div class="policy-text">
+        <b>By clicking on Login, I accept the Terms & Conditions & Privacy Policy</b>
+      </div>
+    </div>
+  </div>
+
+
+   <div>
+    <transition name="overlay-fade">
+      <div v-if="showLocation" class="location-overlay" @click.self="closeLocation">
+        <transition name="slide-left">
+          <div class="sidebar">
+            <i class="bi bi-x-lg close-btn" @click="closeLocation"></i>
+
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Search for area, street name.."
+            />
+
+            <div class="location-box">
+              <i class="bi bi-geo-alt location-icon"></i>
+              <div class="location-text">
+                <h6>Get current location</h6>
+                <p>Using GPS</p>
+              </div>
+            </div>
+          </div>
+        </transition>
+      </div>
+    </transition>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
+import { useRouter } from "vue-router";
+
+const router = useRouter();
+
+
+const showLogin = ref(false);
+const closeLogin = () => (showLogin.value = false);
+const openLoginHandler = () => (showLogin.value = true);
+onMounted(() => window.addEventListener("open-login", openLoginHandler));
+onBeforeUnmount(() => window.removeEventListener("open-login", openLoginHandler));
+
+const showLocation = ref(false);
+const closeLocation = () => (showLocation.value = false);
+const openLocationHandler = () => (showLocation.value = true);
+onMounted(() => window.addEventListener("open-location", openLocationHandler));
+onBeforeUnmount(() => window.removeEventListener("open-location", openLocationHandler));
 
 const foodDiv = ref(null);
-
-const scrollLeft = () => {
-  foodDiv.value?.scrollBy({ left: -300, behavior: "smooth" });
-};
-
-const scrollRight = () => {
-  foodDiv.value?.scrollBy({ left: 300, behavior: "smooth" });
-};
+const cardScroll = ref(null);
+const scrollLeft = () => foodDiv.value?.scrollBy({ left: -300, behavior: "smooth" });
+const scrollRight = () => foodDiv.value?.scrollBy({ left: 300, behavior: "smooth" });
+const scrollLeft2 = () => cardScroll.value?.scrollBy({ left: -300, behavior: "smooth" });
+const scrollRight2 = () => cardScroll.value?.scrollBy({ left: 300, behavior: "smooth" });
 
 const foodImages = [
   { src: "./img/pothichor.avif", link: "/pothichor" },
@@ -114,162 +162,56 @@ const foodImages = [
   { src: "./img/rolls.avif", link: "/rolls" },
   { src: "./img/noodles.avif", link: "/noodles" },
   { src: "./img/pasta.avif", link: "/pasta" },
-  { src: "./img/tea.avif", link: "/tea" },
-  { src: "./img/samooosa.avif", link: "/samoosa" },
   { src: "./img/vada.avif", link: "/vada" },
 ];
 
-const cardScroll = ref(null);
+const cards = ref([]);
+const cards2 = ref([]);
 
-const scrollLeft2 = () => {
-  cardScroll.value.scrollBy({ left: -300, behavior: "smooth" });
+const fetchRestaurants = async () => {
+  try {
+    const req = await fetch(
+      "https://www.swiggy.com/mapi/restaurants/list/v5?offset=0&is-seo-homepage-enabled=true&lat=10.51600&lng=76.21570&carousel=true&third_party_vendor=1"
+    );
+    const res = await req.json();
+
+    // The first section (Top Restaurant Chains)
+    const restaurantChains =
+      res?.data?.cards?.[1]?.card?.card?.gridElements?.infoWithStyle?.restaurants || [];
+
+    cards.value = restaurantChains.map((r) => ({
+      name: r.info.name,
+      rating: r.info.avgRatingString || "4.0",
+      time: r.info.sla?.slaString || "30 mins",
+      category: r.info.cuisines?.join(", ") || "Food",
+      location: r.info.locality || "Thrissur",
+      image: `https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_300/${r.info.cloudinaryImageId}`,
+      link: `/restaurant/${r.info.id}`,
+    }));
+
+    // The second section (Online Delivery Restaurants)
+    const onlineDelivery =
+      res?.data?.cards?.[4]?.card?.card?.gridElements?.infoWithStyle?.restaurants || [];
+
+    cards2.value = onlineDelivery.map((r) => ({
+      name: r.info.name,
+      rating: r.info.avgRatingString || "4.1",
+      time: r.info.sla?.slaString || "25–35 mins",
+      category: r.info.cuisines?.join(", ") || "Food",
+      location: r.info.locality || "Thrissur",
+      image: `https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_300/${r.info.cloudinaryImageId}`,
+      link: `/restaurant/${r.info.id}`,
+    }));
+  } catch (err) {
+    console.error("Error fetching restaurants:", err);
+  }
 };
 
-const scrollRight2 = () => {
-  cardScroll.value.scrollBy({ left: 300, behavior: "smooth" });
-};
-
-const cards = [
-  {
-    name: "Pizza Hut",
-    rating: "4.1",
-    time: "20–22 mins",
-    category: "Pizzas",
-    location: "Poothole",
-    image: "./img/pizza-hut.avif",
-    link: "/pizzahut",
-  },
-  {
-    name: "Thomson,s casa",
-    rating: "4.3",
-    time: "30 mins",
-    category: "Desserts",
-    location: "Icecream Corner",
-    image: "./img/thomson.avif",
-    link: "/thomsoncasa",
-  },
-  {
-    name: "Maple Bake",
-    rating: "4.2",
-    time: "25–30 mins",
-    category: "Bakery",
-    location: "City Center",
-    image: "./img/maple-bake.avif",
-    link: "/maplebake",
-  },
-  {
-    name: "Pathans Hotel",
-    rating: "4.1",
-    time: "20–22 mins",
-    category: "Pizzas",
-    location: "Downtown",
-    image: "./img/pizza-hut.avif",
-    link: "/pathans",
-  },
-  {
-    name: "Domino's",
-    rating: "4.4",
-    time: "30 mins",
-    category: "Mandi",
-    location: "Sultan Area",
-    image: "./img/soofi-mandi.avif",
-    link: "/dominos",
-  },
-  {
-    name: "Soofi mandi",
-    rating: "4.0",
-    time: "28–32 mins",
-    category: "Indian Curries",
-    location: "Poothole",
-    image: "./img/soofi2.avif",
-    link: "/soofi",
-  },
-  {
-    name: "Arabian grill",
-    rating: "3.9",
-    time: "35 mins",
-    category: "Street Pizza",
-    location: "Budget Area",
-    image: "./img/arabian-grill.avif",
-    link: "/arabiangrill",
-  },
-];
-
-const cards2 = [
-  {
-    name: "Pizza Hut",
-    rating: "4.1",
-    time: "20–22 mins",
-    category: "Pizzas",
-    location: "Poothole",
-    image: "./img/resto-img/pizza-hut.avif",
-    link: "/pizzahut",
-  },
-  {
-    name: "Burger King",
-    rating: "4.3",
-    time: "30 mins",
-    category: "Desserts",
-    location: "Kavanakallu",
-    image: "/img/resto-img/burger-king.avif",
-    link: "/burgerking",
-  },
-  {
-    name: "Chicasa",
-    rating: "4.2",
-    time: "25–30 mins",
-    category: "Bakery",
-    location: "City Center",
-    image: "/img/resto-img/chicasa.avif",
-    link: "/chicasa",
-  },
-  {
-    name: "Cook Door",
-    rating: "4.1",
-    time: "20–22 mins",
-    category: "Veg/Non-Veg",
-    location: "Downtown",
-    image: "/img/resto-img/cook-door.avif",
-    link: "/cookdoor",
-  },
-  {
-    name: "Akshaya Hotel",
-    rating: "4.4",
-    time: "30 mins",
-    category: "Biriyani, Mandi..",
-    location: "Sultan Area",
-    image: "/img/resto-img/akshaya.avif",
-    link: "/akshayahotel",
-  },
-  {
-    name: "Burger Castle",
-    rating: "4.0",
-    time: "28–32 mins",
-    category: "Burgers",
-    location: "Poothole",
-    image: "/img/resto-img/burger-castle.avif",
-    link: "/burgercastle",
-  },
-  {
-    name: "Dhe Thattu",
-    rating: "3.9",
-    time: "35 mins",
-    category: "Thattukada special",
-    location: "Budget Area",
-    image: "/img/resto-img/dhe-thattu.avif",
-    link: "/dhethattu",
-  },
-  {
-    name: "Hive Honey",
-    rating: "3.9",
-    time: "35 mins",
-    category: "Honey Cake",
-    location: "Calicut Area",
-    image: "/img/resto-img/hive-honey.avif",
-    link: "/hivehoney",
-  },
-];
+onMounted(() => {
+  fetchRestaurants();
+});
 </script>
+
 
 
 <style scoped>
@@ -278,7 +220,6 @@ const cards2 = [
   margin-right: 140px;
 }
 
-/* ---------------- FOOD SCROLL SECTION ---------------- */
 .food-scroll-wrapper {
   position: relative;
   overflow: hidden;
@@ -353,7 +294,6 @@ const cards2 = [
   color: green;
 }
 
-/* ---------------- PIZZA SCROLL SECTION ---------------- */
 .pizza-scroll-buttons {
   background: rgba(255, 255, 255, 0.8);
   border-radius: 20px;
@@ -430,7 +370,6 @@ const cards2 = [
   margin-bottom: 2px;
 }
 
-/* ---------------- RESTAURANT GRID SECTION ---------------- */
 .restorant-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -451,9 +390,62 @@ const cards2 = [
   margin-bottom: 15px;
 }
 
-/* ---------------- RESPONSIVENESS ---------------- */
 
-/* ✅ Large screens (default: desktop) */
+#login-overlay {
+  position: fixed;        
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(40, 40, 40, 0.7);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  z-index: 9999;
+}
+
+.login-box {
+  width: 400px;
+  background-color: white;
+  height: 100vh;
+  padding: 40px;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.close-icon {
+  font-size: 20px;
+  cursor: pointer;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}
+
+.input-box {
+  width: 100%;
+  height: 50px;
+  border: 1px solid #ccc;
+  padding-left: 10px;
+}
+
+.login-button {
+  width: 100%;
+  background-color: rgb(255, 68, 0);
+  color: white;
+  font-weight: bold;
+}
+
+.a-tag {
+  color: rgb(255, 68, 0);
+}
+
+.policy-text {
+  width: 100%;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+
 @media (max-width: 1400px) {
   .cont {
     margin-left: 80px;
@@ -461,7 +453,6 @@ const cards2 = [
   }
 }
 
-/* ✅ Medium screens (tablets) */
 @media (max-width: 992px) {
   .cont {
     margin-left: 40px;
@@ -491,7 +482,6 @@ const cards2 = [
   }
 }
 
-/* ✅ Small screens (phones) */
 @media (max-width: 768px) {
   .cont {
     margin-left: 20px;
@@ -536,7 +526,6 @@ const cards2 = [
   }
 }
 
-/* ✅ Extra small (very small devices) */
 @media (max-width: 480px) {
   .cont {
     margin-left: 10px;
@@ -566,6 +555,113 @@ const cards2 = [
 
   .restaurant-name {
     font-size: 16px;
+  }
+}
+
+
+.location-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
+  z-index: 2000;
+}
+
+.sidebar {
+  width: 40%;
+  background-color: #fff;
+  height: 100%;
+  padding: 30px 40px;
+  box-shadow: 2px 0 15px rgba(0, 0, 0, 0.15);
+  overflow-y: auto;
+}
+
+.overlay-fade-enter-active,
+.overlay-fade-leave-active {
+  transition: opacity 0.4s ease;
+}
+.overlay-fade-enter-from,
+.overlay-fade-leave-to {
+  opacity: 0;
+}
+
+.slide-left-enter-active,
+.slide-left-leave-active {
+  transition: transform 0.4s ease;
+}
+.slide-left-enter-from,
+.slide-left-leave-to {
+  transform: translateX(-100%);
+}
+
+.close-btn {
+  font-size: 22px;
+  color: #222;
+  cursor: pointer;
+  margin-bottom: 25px;
+  transition: color 0.3s ease;
+}
+
+.close-btn:hover {
+  color: #ff5a5f;
+}
+
+.search-input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  font-size: 15px;
+  outline: none;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+  margin-bottom: 25px;
+}
+
+.search-input::placeholder {
+  color: #999;
+}
+
+.location-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  padding: 15px;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease;
+}
+
+.location-box:hover {
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.location-icon {
+  font-size: 20px;
+  margin-right: 15px;
+  color: #000;
+}
+
+.location-text h6 {
+  font-weight: 600;
+  margin: 0;
+  font-size: 16px;
+}
+
+.location-text p {
+  margin: 2px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    padding: 25px;
   }
 }
 </style>
